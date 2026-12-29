@@ -1,0 +1,372 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LTIST API",
+    "version": "1.3.0",
+    "summary": "Scientific calculator: send a formula, read its result.",
+    "description": "Send a formula, the number of decimals, the notation and a random seed: the answer holds the result, then any warnings and errors, then the duration of the calculation. No key is needed, and any program or website may call this API (CORS is open).\n\nLimits per calculation: 25 seconds, and 10 MB for `result` and `warning` together. Past either, the calculation is stopped and `warning` says why.\n\nLTIST is in early access, provided as is and without any warranty: results may be wrong, and must not be used for calculations that matter (financial, medical, engineering, legal or safety-related). The API is for testing only until LTIST approves the integration: before going into production, write to [contact@ltist.com](mailto:contact@ltist.com?subject=LTIST%20API%3A%20approval%20for%20production).",
+    "termsOfService": "https://ltist.com/#terms",
+    "contact": {
+      "name": "LTIST",
+      "email": "contact@ltist.com"
+    }
+  },
+  "externalDocs": {
+    "description": "LLM Documentation: the whole site, in Markdown",
+    "url": "https://ltist.com/llms.txt"
+  },
+  "servers": [
+    {
+      "url": "https://ltist.com"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "Calculation",
+      "description": "One calculation per request."
+    }
+  ],
+  "paths": {
+    "/api/v1/": {
+      "get": {
+        "tags": [
+          "Calculation"
+        ],
+        "operationId": "calculate",
+        "summary": "Calculate a formula",
+        "description": "The parameters are in the address: 8000 characters at most in all, where a symbol such as `+` takes 3 (`%2B`). For a longer formula, use POST.",
+        "parameters": [
+          {
+            "name": "formula",
+            "in": "query",
+            "required": true,
+            "description": "The formula, on one or several lines; everything after `#` on a line is a comment. 4096 bytes at most in UTF-8 (an accented letter takes 2 bytes). Send it as it is, or in hexadecimal after `hex:` (`hex:312b31` is `1+1`), hence up to 8196 characters: a web firewall can take a formula as it is for an attack, and refuse it (HTTP 403).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8196
+            },
+            "example": "1+1"
+          },
+          {
+            "name": "decimals",
+            "in": "query",
+            "required": true,
+            "description": "Digits after the decimal point.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "example": 4
+          },
+          {
+            "name": "notation",
+            "in": "query",
+            "required": true,
+            "description": "How the result is written.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fixed",
+                "scientific"
+              ]
+            },
+            "example": "fixed"
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": true,
+            "description": "Seed of the random functions: a Unix timestamp, in seconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            },
+            "example": 1234567890
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Result"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "414": {
+            "$ref": "#/components/responses/AddressTooLong"
+          },
+          "500": {
+            "$ref": "#/components/responses/Stopped"
+          },
+          "502": {
+            "$ref": "#/components/responses/Unreachable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Calculation"
+        ],
+        "operationId": "calculateWithPost",
+        "summary": "Calculate a long formula",
+        "description": "The same calculation, with the parameters in the body, which has room for any formula.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "formula",
+                  "decimals",
+                  "notation",
+                  "seed"
+                ],
+                "properties": {
+                  "formula": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8196,
+                    "description": "The formula, on one or several lines; everything after `#` on a line is a comment. 4096 bytes at most in UTF-8 (an accented letter takes 2 bytes). Send it as it is, or in hexadecimal after `hex:` (`hex:312b31` is `1+1`), hence up to 8196 characters: a web firewall can take a formula as it is for an attack, and refuse it (HTTP 403).",
+                    "examples": [
+                      "1+1"
+                    ]
+                  },
+                  "decimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Digits after the decimal point.",
+                    "examples": [
+                      4
+                    ]
+                  },
+                  "notation": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "scientific"
+                    ],
+                    "description": "How the result is written.",
+                    "examples": [
+                      "fixed"
+                    ]
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "description": "Seed of the random functions: a Unix timestamp, in seconds.",
+                    "examples": [
+                      1234567890
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Result"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "500": {
+            "$ref": "#/components/responses/Stopped"
+          },
+          "502": {
+            "$ref": "#/components/responses/Unreachable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Calculation": {
+        "type": "object",
+        "required": [
+          "result",
+          "warning",
+          "duration"
+        ],
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "The result. It can end with a line break."
+          },
+          "warning": {
+            "type": "string",
+            "description": "The warnings and errors, empty when there are none."
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How long the calculation program ran, in milliseconds. The time that the request and the answer spend on the way is not included."
+          }
+        }
+      },
+      "Failure": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong."
+          },
+          "result": {
+            "type": "string",
+            "description": "Only if the calculation had started. Empty: what was written before the stop is not a result."
+          },
+          "warning": {
+            "type": "string",
+            "description": "Only if the calculation had started: the warnings and errors, then why it stopped."
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Only if the calculation had started: how long the program ran, in milliseconds."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Result": {
+        "description": "The calculation is over. A mistake in the formula gives HTTP 200 too: `warning` then says what is wrong.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Calculation"
+            },
+            "example": {
+              "result": "2.0000",
+              "warning": "",
+              "duration": 12
+            }
+          }
+        }
+      },
+      "Invalid": {
+        "description": "A parameter is missing or invalid, or the formula is too long: `error` says which.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "examples": {
+              "formula": {
+                "value": {
+                  "error": "Invalid formula parameter"
+                }
+              },
+              "length": {
+                "value": {
+                  "error": "Formula too long: 4096 bytes at most"
+                }
+              },
+              "decimals": {
+                "value": {
+                  "error": "Invalid decimals parameter"
+                }
+              },
+              "notation": {
+                "value": {
+                  "error": "Invalid notation parameter"
+                }
+              },
+              "seed": {
+                "value": {
+                  "error": "Invalid seed parameter"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Refused": {
+        "description": "A web firewall in front of the site took the formula for an attack: send it in hexadecimal. The answer comes from the web server, before the API: it is not JSON."
+      },
+      "AddressTooLong": {
+        "description": "The address is too long: use POST. The answer comes from the web server, before the API: it is not JSON."
+      },
+      "Stopped": {
+        "description": "The calculation stopped before its end, or could not start.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "examples": {
+              "stopped": {
+                "value": {
+                  "result": "",
+                  "warning": "Error: the calculation was stopped before its end (signal 9)",
+                  "duration": 28003,
+                  "error": "The calculation was stopped before its end (signal 9)"
+                }
+              },
+              "notStarted": {
+                "value": {
+                  "error": "Unable to start process"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unreachable": {
+        "description": "The calculation server cannot be reached.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "examples": {
+              "unreachable": {
+                "value": {
+                  "error": "Upstream request failed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unexpected": {
+        "description": "Another failure of the calculation server.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "examples": {
+              "unexpected": {
+                "value": {
+                  "error": "Unexpected upstream response"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
