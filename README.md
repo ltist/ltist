@@ -8,4 +8,8 @@ One of LTIST's distinguishing features is its approach to numerical precision an
 
 ### API
 
-OpenAPI specification is available at the root of this repository (Swagger-compatible)
+OpenAPI specification is available at the root of this repository (Swagger-compatible): [openapi.json](https://raw.githubusercontent.com/ltist/ltist/refs/heads/main/openapi.json)
+
+### SDK
+
+Node.js client available through npmjs: [@ltist/client](https://www.npmjs.com/package/@ltist/client)

@@ -1,14 +1,46 @@
-## LTIST — Scientific calculator
+## LTIST — Scientific calculator API client
 
-### About
+A lightweight and easy-to-use JavaScript client for performing scientific calculations through the simple and intuitive LTIST's API.
 
-Here is the official API client for LTIST
+Supports basic arithmetic, advanced mathematical operations, trigonometry, logarithms, powers, and more.
 
-### Usage
+### Installation
 
-Check `index.test.js` for examples:
+Install the package using npm:
 
+```bash
+npm install --save @ltist/client
 ```
+
+### Quick Start
+
+In a module Node.js package:
+
+```JavaScript
+import ltistClient from '@ltist/client';
+
+const response = await ltistClient({ formula: '4+2' });
+
+console.log(response.result); // Print "6.00\n"
+```
+
+### Features
+
+- Basic arithmetic operations
+- Scientific calculations
+- Trigonometric functions
+- Logarithmic calculations
+- Exponential and power functions
+- Square roots and other roots
+- Mathematical constants
+- Simple and intuitive API
+- Lightweight and easy integration
+
+### Examples
+
+Check @ltist/client's `index.test.js` for examples:
+
+```javascript
 import {
     strict as assert
 } from 'node:assert';
