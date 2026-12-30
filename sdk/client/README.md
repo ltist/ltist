@@ -4,26 +4,6 @@ A lightweight and easy-to-use JavaScript client for performing scientific calcul
 
 Supports basic arithmetic, advanced mathematical operations, trigonometry, logarithms, powers, and more.
 
-### Installation
-
-Install the package using npm:
-
-```bash
-npm install --save @ltist/client
-```
-
-### Quick Start
-
-In a module Node.js package:
-
-```JavaScript
-import ltistClient from '@ltist/client';
-
-const response = await ltistClient({ formula: '4+2' });
-
-console.log(response.result); // Print "6.00\n"
-```
-
 ### Features
 
 - Basic arithmetic operations
@@ -36,17 +16,54 @@ console.log(response.result); // Print "6.00\n"
 - Simple and intuitive API
 - Lightweight and easy integration
 
-### Examples
+### Playground
 
-Check @ltist/client's `index.test.js` for examples:
+- [LTIST website](https://ltist.com/)
+- [LTIST API documentation](https://ltist.com/#api)
+
+### Installation
+
+Install the package using npm:
+
+```shell
+npm install --save @ltist/client
+```
+
+### Quick Start
+
+#### Node.js
+
+In a module Node.js package:
 
 ```javascript
-import {
-    strict as assert
-} from 'node:assert';
+import ltistClient from '@ltist/client';
 
-import ltistClient from './index.js';
+const response = await ltistClient({ formula: '4+2' });
 
+console.log(response.result); // "6.00\n"
+```
+
+#### Browser
+
+In an HTML file:
+
+```html
+<script src="dist/client.min.js"></script>
+
+<script>
+ltistClient({
+    formula: '4+2'
+}).then((response) => {
+    console.log(response.result); // "6.00\n"
+});
+</script>
+```
+
+### Examples
+
+From the @ltist/client's test file:
+
+```javascript
 const assertSuccessResponse = async (params, expectedResult) => {
     const response = await ltistClient(params);
 
@@ -63,15 +80,6 @@ const assertSuccessResponse = async (params, expectedResult) => {
     assert.equal(typeof response.duration, 'number');
 };
 
-const assertFailureResponse = async (params) => {
-    try {
-        await ltistClient(params);
-
-        assert.equal(true, false);
-    } catch {}
-};
-
-// Success
 await assertSuccessResponse({}, "2.00\n");
 await assertSuccessResponse({
     formula: "2\n+ 2 # Comment\n+ 2"
@@ -86,9 +94,4 @@ await assertSuccessResponse({
     formula: 'rand()',
     seed: 456456
 }, "0.05\n");
-
-// Failure
-await assertFailureResponse({
-    formula: ''
-});
 ```

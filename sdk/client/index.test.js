@@ -21,11 +21,15 @@ const assertSuccessResponse = async (params, expectedResult) => {
 };
 
 const assertFailureResponse = async (params) => {
-    try {
-        await ltistClient(params);
+	let failed = false;
 
-        assert.equal(true, false);
-    } catch {}
+	try {
+		await ltistClient(params);
+	} catch {
+		failed = true;
+	}
+
+	assert.equal(failed, true);
 };
 
 // Success

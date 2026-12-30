@@ -6,10 +6,15 @@ An online tool combines high-precision calculations, programming capabilities an
 
 One of LTIST's distinguishing features is its approach to numerical precision and reliability. The platform supports configurable precision and decimal output, allowing users to work with results that require more than the standard accuracy of conventional calculators. Its calculation engine also performs successive evaluations at increasing precision to check numerical consistency and detect potential rounding-related discrepancies. Reproducible random-number generation through configurable seeds further supports repeatable experiments and verifiable results.
 
-### API
+### Playground
 
-OpenAPI specification is available at the root of this repository (Swagger-compatible): [openapi.json](https://raw.githubusercontent.com/ltist/ltist/refs/heads/main/openapi.json)
+- [LTIST website](https://ltist.com/)
+- [LTIST API documentation](https://ltist.com/#api)
+
+### OpenAPI
+
+OpenAPI specification is available and Swagger-compatible: [openapi.json](https://raw.githubusercontent.com/ltist/ltist/refs/heads/main/openapi.json)
 
 ### SDK
 
-Node.js client available through npmjs: [@ltist/client](https://www.npmjs.com/package/@ltist/client)
+Javascript (Node.js and browser) client available through npmjs: [@ltist/client](https://www.npmjs.com/package/@ltist/client)
