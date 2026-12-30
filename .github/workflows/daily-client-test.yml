@@ -1,0 +1,25 @@
+name: Daily Client Test
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Run once a day at midnight (UTC)
+  workflow_dispatch: # Allow manual execution
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Install package
+        run: npm install @ltist/client
+
+      - name: Run tests
+        run: cd ./node_modules/@ltist/client && npm test
