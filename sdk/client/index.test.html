@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>index.test.html</title>
+  </head>
+  <body>
+    <script src="dist/client.min.js"></script>
+    <script>
+      ltistClient({
+        formula: '4+2'
+      }).then((response) => {
+        console.log(response.result); // "6.00\n"
+        console.log('OK');
+      });
+    </script>
+  </body>
+</html>

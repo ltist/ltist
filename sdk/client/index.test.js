@@ -52,3 +52,5 @@ await assertSuccessResponse({
 await assertFailureResponse({
     formula: ''
 });
+
+console.log('OK');
