@@ -9,11 +9,12 @@ One of LTIST's distinguishing features is its approach to numerical precision an
 ### Playground
 
 - [LTIST website](https://ltist.com/)
-- [LTIST API documentation](https://ltist.com/#api)
+- [LTIST documentation](https://ltist.com/doc/)
+- [LTIST API](https://ltist.com/#api)
 
 ### OpenAPI
 
-OpenAPI specification is available and Swagger-compatible: [openapi.json](https://raw.githubusercontent.com/ltist/ltist/refs/heads/main/openapi.json)
+OpenAPI specification is available and Swagger-compatible: [openapi.json](https://github.com/ltist/ltist/blob/main/openapi.json)
 
 ### SDK
 

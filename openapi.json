@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LTIST API",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "summary": "Scientific calculator: send a formula, read its result.",
-    "description": "Send a formula, the number of decimals, the notation and a random seed: the answer holds the result, then any warnings and errors, then the duration of the calculation. No key is needed, and any program or website may call this API (CORS is open).\n\nLimits per calculation: 25 seconds, and 10 MB for `result` and `warning` together. Past either, the calculation is stopped and `warning` says why.\n\nLTIST is in early access, provided as is and without any warranty: results may be wrong, and must not be used for calculations that matter (financial, medical, engineering, legal or safety-related). The API is for testing only until LTIST approves the integration: before going into production, write to [contact@ltist.com](mailto:contact@ltist.com?subject=LTIST%20API%3A%20approval%20for%20production).",
+    "description": "Send a formula, the number of decimals, the notation and a random seed: the answer holds the result, then any warnings and errors, then the duration of the calculation. No key is needed, and any program or website may call this API (CORS is open).\n\nLimits per calculation: 10 s (1 s while the server is busy), and 10 MB for `result` and `warning` together. Past either, the calculation is stopped and `warning` says why.\n\nLTIST is in early access, provided as is and without any warranty: results may be wrong, and must not be used for calculations that matter (financial, medical, engineering, legal or safety-related). The API is for testing only until LTIST approves the integration: before going into production, write to [contact@ltist.com](mailto:contact@ltist.com?subject=LTIST%20API%3A%20approval%20for%20production).\n\nFor language models, the whole site in Markdown: [llms.txt](https://ltist.com/llms.txt).",
     "termsOfService": "https://ltist.com/#terms",
     "contact": {
       "name": "LTIST",
@@ -12,8 +12,8 @@
     }
   },
   "externalDocs": {
-    "description": "LLM Documentation: the whole site, in Markdown",
-    "url": "https://ltist.com/llms.txt"
+    "description": "Documentation: the root page, which lists all the others",
+    "url": "https://ltist.com/doc/"
   },
   "servers": [
     {
@@ -101,6 +101,9 @@
           "414": {
             "$ref": "#/components/responses/AddressTooLong"
           },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
           "500": {
             "$ref": "#/components/responses/Stopped"
           },
@@ -184,6 +187,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
           },
           "500": {
             "$ref": "#/components/responses/Stopped"
@@ -308,6 +314,23 @@
       "AddressTooLong": {
         "description": "The address is too long: use POST. The answer comes from the web server, before the API: it is not JSON."
       },
+      "Busy": {
+        "description": "The server is too busy: the calculation did not start. Try again later.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "examples": {
+              "busy": {
+                "value": {
+                  "error": "Server too busy: try again later"
+                }
+              }
+            }
+          }
+        }
+      },
       "Stopped": {
         "description": "The calculation stopped before its end, or could not start.",
         "content": {
@@ -319,9 +342,9 @@
               "stopped": {
                 "value": {
                   "result": "",
-                  "warning": "Error: the calculation was stopped before its end (signal 9)",
-                  "duration": 28003,
-                  "error": "The calculation was stopped before its end (signal 9)"
+                  "warning": "Error: the calculation was stopped before its end (time limit: 10 s)",
+                  "duration": 15003,
+                  "error": "The calculation was stopped before its end (time limit: 10 s)"
                 }
               },
               "notStarted": {

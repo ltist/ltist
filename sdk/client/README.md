@@ -19,7 +19,8 @@ Supports basic arithmetic, advanced mathematical operations, trigonometry, logar
 ### Playground
 
 - [LTIST website](https://ltist.com/)
-- [LTIST API documentation](https://ltist.com/#api)
+- [LTIST documentation](https://ltist.com/doc/)
+- [LTIST API](https://ltist.com/#api)
 
 ### Installation
 
